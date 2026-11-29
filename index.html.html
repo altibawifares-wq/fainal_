@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="جدول مذاكرة للفاينل يتعدّل لحاله إذا فاتك يوم، ومعاه مدرس ذكاء اصطناعي يشرح لك على منهج الصف العاشر.">
+<title>جدول الفاينل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f4ee;--card:#fff;--ink:#16202e;--mut:#5d6675;--line:#e1ddd1;--acc:#0e7c66;--acc-i:#fff;--warn:#b4531a;--soft:#e4f2ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--ink:#eef1f4;--mut:#9aa5b4;--line:#2b3644;--acc:#3ccfa8;--acc-i:#0b1a16;--warn:#f0a066;--soft:#16302a}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--ink:#eef1f4;--mut:#9aa5b4;--line:#2b3644;--acc:#3ccfa8;--acc-i:#0b1a16;--warn:#f0a066;--soft:#16302a}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 Tajawal,system-ui,"Segoe UI",Tahoma,sans-serif}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;background:var(--acc);color:var(--acc-i);padding:10px 16px;border-radius:8px;z-index:9}
+.skip:focus{top:8px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{padding:28px 0 12px}
+h1{margin:0 0 4px;font-size:30px;line-height:1.3}
+h2{margin:0 0 12px;font-size:20px}
+.sub{margin:0;color:var(--mut)}
+nav{display:flex;gap:8px;margin:16px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(0) scale(.98)}
+.btn.main,.btn[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-i);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:500;margin-bottom:6px}
+input[type=date],input[type=number],input[type=text],select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{resize:vertical;min-height:80px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.chip[aria-pressed="true"]{background:var(--soft);border-color:var(--acc);font-weight:700}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.day{border-inline-start:4px solid var(--line);padding-inline-start:14px;margin-bottom:16px}
+.day.today{border-color:var(--acc)}
+.day h3{margin:0 0 8px;font-size:17px}
+.day h3 em{font-style:normal;background:var(--acc);color:var(--acc-i);border-radius:6px;padding:0 8px;margin-inline-start:6px;font-size:14px}
+.s{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.s .t{flex:1;min-height:44px;text-align:start;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:transform .15s}
+.s .t:hover{transform:translateY(-2px)}
+.s .t b{width:22px;height:22px;border-radius:6px;border:2px solid var(--mut);display:grid;place-items:center;flex:none}
+.s.done .t{background:var(--soft);text-decoration:line-through;color:var(--mut)}
+.s.done .t b{background:var(--acc);border-color:var(--acc);color:var(--acc-i)}
+.warn{color:var(--warn);font-weight:500}
+.msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.m{padding:12px 16px;border-radius:14px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-start;background:var(--acc);color:var(--acc-i)}
+.m.a{align-self:flex-end;background:var(--card);border:1px solid var(--line)}
+.hide{display:none!important}
+#intro{position:fixed;inset:0;z-index:20;background:#0f1b24;color:#eaf6f1;display:grid;place-items:center;text-align:center;padding:24px;transition:transform .8s cubic-bezier(.7,0,.2,1)}
+#intro.out{transform:translateY(-100%)}
+#intro .dots{display:flex;gap:12px;justify-content:center;margin-bottom:26px;direction:ltr}
+#intro .dots i{width:16px;height:16px;border-radius:50%;background:#2c3b49;animation:dot .5s calc(var(--i)*.14s + .2s) forwards}
+@keyframes dot{50%{transform:scale(1.7);background:#3ccfa8}100%{transform:scale(1);background:#3ccfa8}}
+#intro h2{margin:0 0 10px;font-size:clamp(36px,10vw,60px);line-height:1.2;animation:rise .8s 1.2s both}
+#intro p{margin:0;color:#9fb3c2;animation:rise .8s 1.6s both}
+#intro button{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));background:none;border:1px solid #2c3b49;color:#9fb3c2;border-radius:10px;min-height:44px;padding:8px 18px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+body.pre [data-enter]{opacity:0}
+body.ready [data-enter]{animation:rise .7s calc(var(--d,0)*.1s + .35s) both}
+footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
+@media (max-width:520px){.row{grid-template-columns:1fr}.btn{flex:1}h1{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#intro{display:none}body.pre [data-enter]{opacity:1}[data-enter]{animation:none!important}}
+</style>
+</head>
+<body class="pre">
+<div id="intro"><div><div class="dots"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i></div><h2>جدول الفاينل</h2><p>رتّب مذاكرتك، والباقي يتعدّل لحاله.</p></div><button type="button" id="introskip">تخطّى</button></div>
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<div class="wrap">
+<header>
+<h1 data-enter style="--d:0">جدول الفاينل</h1>
+<p class="sub" data-enter style="--d:1">مذاكرة مرتّبة، وإذا فاتك يوم الجدول يتعدّل لحاله. وإذا علقت بسؤال، اسأل المدرس.</p>
+<nav role="tablist" aria-label="الأقسام" data-enter style="--d:2">
+<button class="btn" role="tab" id="tab-plan" aria-selected="true" aria-controls="plan">جدولي</button>
+<button class="btn" role="tab" id="tab-ai" aria-selected="false" aria-controls="ai">اسأل المدرس</button>
+</nav>
+</header>
+<main id="main">
+<section id="plan" role="tabpanel" aria-labelledby="tab-plan">
+<form id="setup" class="card" data-enter style="--d:3" novalidate>
+<h2>سوّ جدولك</h2>
+<div class="row">
+<div><label for="exam">أول يوم امتحان</label><input type="date" id="exam" required></div>
+<div><label for="per">كم حصة مذاكرة باليوم؟</label><input type="number" id="per" min="1" max="8" value="3"></div>
+</div>
+<p style="margin:14px 0 0;font-weight:500" id="sl">المواد</p>
+<div class="chips" id="chips" role="group" aria-labelledby="sl"></div>
+<div class="row" style="align-items:end">
+<div><label for="newsub">مادة ثانية؟</label><input type="text" id="newsub" maxlength="24"></div>
+<div><button type="button" class="btn" id="addsub">أضف المادة</button></div>
+</div>
+<p class="warn" id="err" role="alert"></p>
+<button type="submit" class="btn main">سوّ الجدول</button>
+</form>
+
+<div id="view" class="hide">
+<div class="card">
+<h2 id="count"></h2>
+<div class="bar" role="progressbar" aria-label="التقدّم" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+<p class="sub" id="pct"></p>
+<p class="warn hide" id="over"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button class="btn main" id="skiptoday">اليوم ما ذاكرت</button>
+<button class="btn" id="editsubs">عدّل المواد</button>
+<button class="btn" id="reset">جدول جديد</button>
+</div>
+</div>
+<form id="editor" class="card hide" novalidate>
+<h2>عدّل المواد</h2>
+<p class="sub">الحصص اللي خلّصتها تبقى، والباقي ينعاد توزيعه على المواد اللي تختارها.</p>
+<div class="chips" id="echips" role="group" aria-label="المواد"></div>
+<div id="extra"></div>
+<div class="row" style="align-items:end">
+<div><label for="enew">مادة ثانية؟</label><input type="text" id="enew" maxlength="24"></div>
+<div><button type="button" class="btn" id="eadd">أضف المادة</button></div>
+</div>
+<p class="warn" id="eerr" role="alert"></p>
+<div style="display:flex;gap:8px"><button type="submit" class="btn main">احفظ</button><button type="button" class="btn" id="ecancel">إلغاء</button></div>
+</form>
+<div id="days"></div>
+</div>
+</section>
+
+<section id="ai" role="tabpanel" aria-labelledby="tab-ai" class="hide">
+<div class="card">
+<h2>المدرس</h2>
+<p class="sub">يشرح لك على مستوى منهج الصف العاشر، بدون تسجيل دخول.</p>
+<div style="margin:14px 0"><label for="subj">المادة</label><select id="subj"></select></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<label for="q">سؤالك</label>
+<textarea id="q" placeholder="مثلاً: وش الفرق بين الخلية النباتية والحيوانية؟"></textarea>
+<div style="display:flex;gap:8px;margin-top:10px">
+<button class="btn main" id="send">اسأل</button>
+<button class="btn hide" id="stop">وقّف</button>
+</div>
+<p class="warn" id="aerr" role="alert"></p>
+</div>
+</section>
+</main>
+<footer>الذكاء الاصطناعي ممكن يغلط، فإذا شي ما ركّب راجع كتابك أو معلمك.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="final-planner-v1";
+const BASE=["عربي","إنجليزي","رياضيات","فيزياء","كيمياء","أحياء","تربية إسلامية","اجتماعيات"];
+let st=null,subs=BASE.map(n=>({n,on:true}));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>iso(new Date());
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+function chips(){
+ $("chips").replaceChildren(...subs.map((s,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="chip";
+  b.textContent=s.n;b.setAttribute("aria-pressed",s.on);
+  b.onclick=()=>{s.on=!s.on;chips()};return b}));
+}
+$("addsub").onclick=()=>{const v=$("newsub").value.trim();
+ if(v&&!subs.some(s=>s.n===v)){subs.push({n:v,on:true});$("newsub").value="";chips()}};
+const tm=new Date();$("exam").min=iso(add(tm,1));
+
+$("setup").onsubmit=e=>{e.preventDefault();
+ const names=subs.filter(s=>s.on).map(s=>s.n),per=Math.min(8,Math.max(1,+$("per").value||3)),ex=$("exam").value;
+ if(!ex||ex<=today()){$("err").textContent="اختار تاريخ امتحان بعد اليوم.";return}
+ if(!names.length){$("err").textContent="اختار مادة وحدة على الأقل.";return}
+ $("err").textContent="";
+ const days=Math.round((parse(ex)-parse(today()))/864e5),total=days*per,each=Math.max(1,Math.floor(total/names.length));
+ const tasks=[];let id=0;
+ for(let r=0;r<each;r++)names.forEach(n=>tasks.push({id:id++,s:n,done:false,date:today()}));
+ st={exam:ex,per,names,tasks};layout();save();show();
+};
+
+function layout(defer=[]){
+ const t=today(),per=st.per;
+ const done=st.tasks.filter(x=>x.done),un=st.tasks.filter(x=>!x.done);
+ const dt=done.filter(x=>x.date===t).length;
+ const def=un.filter(x=>defer.includes(x.id)),rest=un.filter(x=>!defer.includes(x.id));
+ const cap=Math.max(0,per-dt),first=rest.slice(0,cap),tail=rest.slice(cap),l=first[first.length-1];
+ if(per>1&&l&&l.g!=null&&tail[0]&&tail[0].g===l.g){first.pop();tail.unshift(l)}
+ const after=[...def,...tail];
+ first.forEach(x=>x.date=t);
+ let day=1,used=0;
+ after.forEach((x,i)=>{const n=after[i+1];
+  if(per>1&&used===per-1&&x.g!=null&&n&&n.g===x.g){day++;used=0}
+  x.date=iso(add(parse(t),day));if(++used===per){day++;used=0}});
+ st.tasks=[...done,...first,...after];
+}
+
+function show(){
+ $("setup").classList.toggle("hide",!!st);$("view").classList.toggle("hide",!st);
+ if(!st)return;
+ const t=today(),tot=st.tasks.length,dn=st.tasks.filter(x=>x.done).length,pct=Math.round(dn/tot*100);
+ const left=Math.max(0,Math.round((parse(st.exam)-parse(t))/864e5));
+ $("count").textContent="باقي "+left+" يوم على الامتحان";
+ $("fill").style.width=pct+"%";$("pct").textContent="خلّصت "+dn+" من "+tot+" حصة ("+pct+"%)";
+ $("fill").parentElement.setAttribute("aria-valuenow",pct);
+ const over=st.tasks.filter(x=>!x.done&&x.date>=st.exam).length;
+ $("over").classList.toggle("hide",!over);
+ $("over").textContent=over?"انتبه: "+over+" حصة طالعة بعد يوم الامتحان. زِد عدد الحصص باليوم أو سوّ جدول جديد.":"";
+ const by={};st.tasks.filter(x=>x.date>=t).forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
+ const box=$("days");box.replaceChildren();
+ Object.keys(by).sort().forEach(d=>{
+  const el=document.createElement("div");el.className="day"+(d===t?" today":"");
+  const h=document.createElement("h3");
+  h.textContent=parse(d).toLocaleDateString("ar-KW",{weekday:"long",day:"numeric",month:"long"});
+  if(d===t){const e=document.createElement("em");e.textContent="اليوم";h.append(e)}
+  el.append(h);
+  by[d].sort((a,b)=>a.id-b.id).forEach(x=>{
+   const r=document.createElement("div");r.className="s"+(x.done?" done":"");
+   const b=document.createElement("button");b.className="t";b.setAttribute("aria-pressed",x.done);
+   const bx=document.createElement("b");bx.textContent=x.done?"✓":"";bx.setAttribute("aria-hidden","true");
+   b.append(bx,document.createTextNode(x.s));
+   b.onclick=()=>{x.done=!x.done;if(x.done)x.date=t;layout();save();show()};
+   r.append(b);
+   if(!x.done&&d===t){const p=document.createElement("button");p.className="btn";p.textContent="أجّلها";
+    p.onclick=()=>{layout([x.id]);save();show()};r.append(p)}
+   el.append(r)});
+  box.append(el)});
+}
+$("skiptoday").onclick=()=>{const ids=st.tasks.filter(x=>!x.done&&x.date===today()).map(x=>x.id);layout(ids);save();show()};
+$("reset").onclick=()=>{if(confirm("تبي تمسح الجدول وتبدأ من جديد؟")){st=null;try{localStorage.removeItem(KEY)}catch(e){}show()}};
+
+/* tabs */
+function tab(w){["plan","ai"].forEach(k=>{$(k).classList.toggle("hide",k!==w);$("tab-"+k).setAttribute("aria-selected",k===w)})}
+$("tab-plan").onclick=()=>tab("plan");$("tab-ai").onclick=()=>tab("ai");
+
+/* AI tutor */
+const hist=[];let ctl=null;
+function fillSubj(){const l=st?st.names:BASE;$("subj").replaceChildren(...l.map(n=>{const o=document.createElement("option");o.textContent=n;return o}))}
+function bubble(c,t){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("msgs").append(d);return d}
+$("stop").onclick=()=>ctl&&ctl.abort();
+$("send").onclick=async()=>{
+ const q=$("q").value.trim();if(!q)return;
+ $("aerr").textContent="";
+ const sample=await claude.use("sample").catch(()=>null);
+ if(!sample){$("aerr").textContent="المدرس ما يشتغل هنا. افتح الصفحة من رابطها في claude.ai.";return}
+ bubble("u",q);$("q").value="";hist.push({role:"user",content:q});
+ const out=bubble("a","...");ctl=new AbortController();
+ $("send").disabled=true;$("stop").classList.remove("hide");
+ const sys="أنت مدرس صبور لطالب في الصف العاشر. المادة: "+$("subj").value+". اشرح فقط بمستوى ومحتوى منهج الصف العاشر، بلغة عربية بسيطة وجمل قصيرة وأمثلة من الحياة. لا تستخدم مفاهيم أعلى من هذا الصف إلا إذا كانت ضرورية جداً، وإذا استخدمتها فبسّطها. إذا كان السؤال خارج منهج الصف العاشر قل ذلك بوضوح ثم أعطِ الجزء المناسب للصف. في المسائل الحسابية اشرح الحل خطوة خطوة. في نهاية الجواب اطرح سؤالاً قصيراً واحداً يتأكد به الطالب أنه فهم.\n\n";
+ const msgs=hist.slice(-8).map((m,i,a)=>i===0&&m.role==="user"?{role:"user",content:sys+m.content}:m);
+ if(msgs[0].role!=="user")msgs.shift();
+ if(msgs.length&&!msgs[0].content.startsWith("أنت مدرس"))msgs[0]={role:"user",content:sys+msgs[0].content};
+ try{
+  const r=await sample(msgs,{signal:ctl.signal,cache:false,onText:({text})=>{out.textContent=text}});
+  out.textContent=r.text;hist.push({role:"assistant",content:r.text});
+ }catch(e){
+  if(e&&e.code==="not_granted")$("aerr").textContent="لازم توافق على الإذن عشان يشتغل المدرس.";
+  else if(e&&e.code==="rate_limited")$("aerr").textContent="كثّرت أسئلة بسرعة، انتظر شوي وجرّب.";
+  else if(!ctl.signal.aborted)$("aerr").textContent="صار خطأ. جرّب مرة ثانية.";
+  if(!out.textContent||out.textContent==="...")out.remove();
+  else hist.push({role:"assistant",content:out.textContent});
+ }
+ $("send").disabled=false;$("stop").classList.add("hide");
+};
+
+/* edit subjects */
+let es=[],ep=[];
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function echips(){
+ $("echips").replaceChildren(...es.map(s=>{const b=el("button","chip",s.n);b.type="button";b.setAttribute("aria-pressed",s.on);b.onclick=()=>{s.on=!s.on;echips()};return b}));
+ const on=es.filter(s=>s.on),nm=on.map(s=>s.n),x=$("extra");x.replaceChildren();
+ ep=ep.filter(p=>nm.includes(p[0])&&nm.includes(p[1]));
+ const h=el("p","","كم حصة ورا بعض لكل مادة؟ إذا تذاكر حصة وحدة باليوم، 2 يعني نفس المادة يومين ورا بعض، و3 يعني ثلاثة.");h.style.fontWeight="500";x.append(h);
+ on.forEach(s=>{const r=el("div","s");const l=el("span","",s.n);l.style.flex="1";
+  const sel=el("select");sel.style.width="90px";sel.setAttribute("aria-label","عدد حصص "+s.n);
+  [1,2,3,4].forEach(n=>sel.append(new Option(n,n)));sel.value=s.w||1;sel.onchange=()=>{s.w=+sel.value};r.append(l,sel);x.append(r)});
+ const h2=el("p","","اربط مادتين ورا بعض: يجون بنفس اليوم، وحدة بعد الثانية.");h2.style.fontWeight="500";x.append(h2);
+ if(nm.length>1){const r=el("div","s"),a=el("select"),b=el("select"),g=el("button","btn","اربطهم");g.type="button";
+  a.setAttribute("aria-label","المادة الأولى");b.setAttribute("aria-label","المادة الثانية");
+  nm.forEach(n=>{a.append(new Option(n,n));b.append(new Option(n,n))});b.selectedIndex=1;
+  g.onclick=()=>{const p=[a.value,b.value];if(p[0]!==p[1]&&!ep.some(q=>q.includes(p[0])||q.includes(p[1]))){ep.push(p);echips()}};
+  r.append(a,b,g);x.append(r)}
+ ep.forEach((p,i)=>{const r=el("div","s"),t=el("span","",p[0]+" ثم "+p[1]);t.style.flex="1";
+  const d=el("button","btn","شيل الربط");d.type="button";d.onclick=()=>{ep.splice(i,1);echips()};r.append(t,d);x.append(r)});
+}
+$("editsubs").onclick=()=>{es=[...st.names,...BASE.filter(n=>!st.names.includes(n))].map(n=>({n,on:st.names.includes(n),w:(st.w&&st.w[n])||1}));ep=(st.pairs||[]).map(p=>[...p]);echips();$("eerr").textContent="";$("editor").classList.remove("hide");$("enew").focus()};
+$("eadd").onclick=()=>{const v=$("enew").value.trim();if(v&&!es.some(s=>s.n===v)){es.push({n:v,on:true});$("enew").value="";echips()}};
+$("ecancel").onclick=()=>$("editor").classList.add("hide");
+$("editor").onsubmit=e=>{e.preventDefault();
+ const names=es.filter(s=>s.on).map(s=>s.n);
+ if(!names.length){$("eerr").textContent="اختار مادة وحدة على الأقل.";return}
+ const t=today(),done=st.tasks.filter(x=>x.done),dt=done.filter(x=>x.date===t).length;
+ const days=Math.round((parse(st.exam)-parse(t))/864e5);
+ const rem=days>=1?Math.max(0,st.per-dt)+(days-1)*st.per:0,each=Math.max(1,Math.floor(rem/names.length));
+ let id=st.tasks.reduce((m,x)=>Math.max(m,x.id),0)+1;const nt=[];
+ const W={};es.forEach(s=>{if(s.on)W[s.n]=s.w||1});
+ const PP=ep.filter(p=>names.includes(p[0])&&names.includes(p[1]));
+ const sum=names.reduce((a,n)=>a+W[n],0),rd=Math.max(1,Math.floor(rem/sum)),used=new Set();let gi=0;
+ for(let r=0;r<rd;r++){used.clear();names.forEach(n=>{if(used.has(n))return;
+  const p=PP.find(q=>q[0]===n||q[1]===n);
+  if(p){used.add(p[0]);used.add(p[1]);const m=Math.max(W[p[0]],W[p[1]]);
+   for(let k=0;k<m;k++){const g=gi++;if(k<W[p[0]])nt.push({id:id++,s:p[0],done:false,date:t,g});if(k<W[p[1]])nt.push({id:id++,s:p[1],done:false,date:t,g})}}
+  else for(let k=0;k<W[n];k++)nt.push({id:id++,s:n,done:false,date:t})})}
+ st.names=names;st.w=W;st.pairs=PP;st.tasks=[...done,...nt];layout();save();
+ $("editor").classList.add("hide");fillSubj();show();
+};
+
+(function(){const b=document.body,i=$("intro");
+ const go=()=>{b.classList.remove("pre");b.classList.add("ready");if(i){i.classList.add("out");setTimeout(()=>i.remove(),900)}};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){go();return}
+ const t=setTimeout(go,2800);$("introskip").onclick=()=>{clearTimeout(t);go()};
+})();
+st=load();if(st){layout();save()}
+chips();fillSubj();show();
+</script>
+</body>
+</html>
